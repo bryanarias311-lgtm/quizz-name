@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escucha el Álbum Favorito de Bryan 🌚</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Montserrat & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --accent: #ef4444;
+            --accent-dark: #dc2626;
+            --accent-glow: rgba(239, 68, 68, 0.35);
+            --accent-soft: rgba(239, 68, 68, 0.14);
+        }
+
+        /* Temas dinámicos para la Listening Party */
+        [data-theme="purple"] {
+            --accent: #a855f7;
+            --accent-dark: #7e22ce;
+            --accent-glow: rgba(168, 85, 247, 0.35);
+            --accent-soft: rgba(168, 85, 247, 0.14);
+        }
+        [data-theme="spotify"] {
+            --accent: #1db954;
+            --accent-dark: #15803d;
+            --accent-glow: rgba(29, 185, 84, 0.35);
+            --accent-soft: rgba(29, 185, 84, 0.14);
+        }
+        [data-theme="gold"] {
+            --accent: #f59e0b;
+            --accent-dark: #b45309;
+            --accent-glow: rgba(245, 158, 11, 0.35);
+            --accent-soft: rgba(245, 158, 11, 0.14);
+        }
+
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease;
+        }
+
+        .glass-card {
+            background: rgba(20, 20, 25, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .accent-text {
+            color: var(--accent);
+        }
+
+        .accent-bg {
+            background-color: var(--accent);
+        }
+
+        .accent-bg-soft {
+            background-color: var(--accent-soft);
+        }
+
+        .accent-border {
+            border-color: var(--accent);
+        }
+
+        .accent-glow {
+            box-shadow: 0 0 32px var(--accent-glow);
+        }
+
+        .accent-text-glow {
+            text-shadow: 0 0 22px var(--accent-glow);
+        }
+
+        .ambient-orb {
+            background-color: var(--accent);
+            transition: background-color 0.5s ease;
+        }
+
+        /* Scrollbar estilizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-red-500 selection:text-white" data-theme="red">
+
+    <!-- Orbes ambientales de fondo -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="ambient-orb absolute -top-44 -left-36 w-[28rem] h-[28rem] rounded-full opacity-15 blur-[140px]"></div>
+        <div class="ambient-orb absolute top-1/2 -right-44 w-[30rem] h-[30rem] rounded-full opacity-10 blur-[160px]"></div>
+    </div>
+
+    <!-- Navbar Superior -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#09090b]/85 border-b border-zinc-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Marca -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl accent-bg flex items-center justify-center shadow-lg accent-glow transition-colors">
+                    <span class="font-display font-black text-xs tracking-tighter text-white">AA</span>
+                </div>
+                <div>
+                    <span class="font-display font-black tracking-wider text-sm sm:text-base text-white block leading-none">
+                        RHLM <span class="accent-text">PARTY</span>
+                    </span>
+                    <span class="text-[10px] text-zinc-400 font-medium tracking-widest uppercase">Spotify Official Stream</span>
+                </div>
+            </div>
+
+            <!-- Controles Derecha -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Botón Guía "¿Cómo compartirlo?" -->
+                <button onclick="openHelpModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs sm:text-sm font-medium text-zinc-200 transition active:scale-95">
+                    <i class="fa-solid fa-circle-question accent-text"></i>
+                    <span class="hidden sm:inline">¿Cómo compartirlo?</span>
+                    <span class="sm:hidden">Subir</span>
+                </button>
+
+                <!-- Botón Principal: Compartir con los panas -->
+                <button onclick="sharePage()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl accent-bg hover:brightness-110 text-xs sm:text-sm font-bold text-white shadow-lg accent-glow transition active:scale-95">
+                    <i class="fa-solid fa-share-nodes"></i>
+                    <span>Compartir con los panas</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        
+        <!-- HERO BANNER -->
+        <section class="glass-card rounded-3xl p-5 sm:p-8 relative overflow-hidden shadow-2xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="space-y-3 max-w-2xl">
+                    <!-- Badge Exclusivo -->
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full accent-bg-soft border border-white/10 accent-text text-xs font-extrabold tracking-widest uppercase">
+                        <span class="w-2 h-2 rounded-full accent-bg animate-ping"></span>
+                        ÁLBUM OFICIAL • ANUEL AA
+                    </div>
+
+                    <h1 class="font-display font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-white accent-text-glow leading-tight">
+                        Escucha el Álbum Favorito de Bryan 🌚
+                    </h1>
+                    
+                    <p class="text-zinc-300 text-sm sm:text-base leading-relaxed">
+                        Todas las canciones cargadas directamente desde Spotify y listas para darle play. Elige cualquier tema abajo, dale play y activa el ambiente.
+                    </p>
+                </div>
+
+                <!-- Selector de Ambiente / Tema Neón -->
+                <div class="shrink-0 bg-black/40 border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2.5">
+                        <i class="fa-solid fa-palette mr-1 accent-text"></i> Ambiente Neón
+                    </span>
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="setTheme('red')" title="Rojo RHLM" class="theme-btn w-8 h-8 rounded-full bg-red-500 ring-2 ring-white ring-offset-2 ring-offset-[#09090b] transition transform hover:scale-110" data-theme-val="red"></button>
+                        <button onclick="setTheme('purple')" title="Morado Trap" class="theme-btn w-8 h-8 rounded-full bg-purple-500 opacity-70 hover:opacity-100 transition transform hover:scale-110" data-theme-val="purple"></button>
+                        <button onclick="setTheme('spotify')" title="Verde Spotify" class="theme-btn w-8 h-8 rounded-full bg-[#1db954] opacity-70 hover:opacity-100 transition transform hover:scale-110" data-theme-val="spotify"></button>
+                        <button onclick="setTheme('gold')" title="Dorado Real" class="theme-btn w-8 h-8 rounded-full bg-amber-500 opacity-70 hover:opacity-100 transition transform hover:scale-110" data-theme-val="gold"></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- REPRODUCTOR OFICIAL DE SPOTIFY CENTRADO -->
+        <section class="max-w-4xl mx-auto space-y-4">
+            <div class="glass-card rounded-3xl p-3 sm:p-5 shadow-2xl accent-glow transition-shadow">
+                <div class="flex items-center justify-between px-2 pb-3">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-brands fa-spotify text-[#1db954] text-lg"></i>
+                        <span class="font-display font-bold text-xs sm:text-sm text-zinc-200 tracking-wide">REPRODUCTOR OFICIAL DEL ÁLBUM</span>
+                    </div>
+                    <a id="openInSpotifyBtn" href="https://open.spotify.com/album/4Gqg391dMB9BA7pPW331Ag?si=SNiFIm05RX2gMV8yxyEQsw" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-zinc-400 hover:text-white flex items-center gap-1.5 transition">
+                        <span>Abrir en App</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </a>
+                </div>
+
+                <!-- Iframe Oficial de Spotify con todo el tracklist -->
+                <div class="w-full rounded-2xl overflow-hidden bg-black border border-zinc-800/80">
+                    <iframe 
+                        id="spotifyEmbedFrame"
+                        style="border-radius:16px" 
+                        src="https://open.spotify.com/embed/album/4Gqg391dMB9BA7pPW331Ag?utm_source=generator&theme=0" 
+                        width="100%" 
+                        height="540" 
+                        frameBorder="0" 
+                        allowfullscreen="" 
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+                        loading="lazy">
+                    </iframe>
+                </div>
+            </div>
+
+            <!-- Nota informativa sobre reproducción completa -->
+            <div class="rounded-2xl bg-zinc-900/70 border border-zinc-800/80 px-4 py-3 flex items-center gap-3 text-xs text-zinc-400">
+                <i class="fa-solid fa-headphones accent-text text-base shrink-0"></i>
+                <p>
+                    <strong class="text-zinc-200">Tip para tus panas:</strong> Si tienen sesión iniciada en Spotify en su cel o PC, escucharán las canciones enteras sin cortes.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN COLAPSABLE: CARGAR OTRO ÁLBUM O PLAYLIST -->
+        <section class="max-w-4xl mx-auto glass-card rounded-2xl overflow-hidden">
+            <button onclick="toggleCustomAlbumDrawer()" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-white/[0.02] transition">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-sliders accent-text"></i>
+                    <span class="text-xs sm:text-sm font-semibold text-zinc-200">Cargar otro álbum o playlist de Spotify</span>
+                </div>
+                <i id="drawerChevron" class="fa-solid fa-chevron-down text-xs text-zinc-400 transition-transform duration-200"></i>
+            </button>
+
+            <div id="customAlbumDrawer" class="hidden px-5 pb-5 pt-1 border-t border-zinc-800/70">
+                <p class="text-xs text-zinc-400 mb-3">
+                    ¿Quieres cambiar el álbum en el futuro? Pega cualquier link de álbum, playlist o canción de Spotify y el reproductor se actualizará al instante.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <input 
+                        type="url" 
+                        id="customSpotifyUrl" 
+                        placeholder="https://open.spotify.com/album/... o /playlist/..." 
+                        class="flex-1 px-4 py-2.5 rounded-xl bg-black/80 border border-zinc-700 focus:border-zinc-500 focus:outline-none text-xs sm:text-sm text-white placeholder-zinc-500"
+                    >
+                    <div class="flex gap-2">
+                        <button onclick="applyCustomSpotifyUrl()" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl accent-bg hover:brightness-110 text-white text-xs font-bold transition">
+                            Cargar
+                        </button>
+                        <button onclick="resetDefaultAlbum()" class="px-3.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold transition" title="Volver al álbum original de Anuel">
+                            Restaurar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-zinc-900 mt-10 py-6 text-center text-xs text-zinc-500">
+        <p>REAL HASTA LA MUERTE • Listening Party creada para compartir con los panas 🔥</p>
+    </footer>
+
+    <!-- MODAL: ¿CÓMO COMPARTIRLO CON TUS AMIGOS? -->
+    <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-lg rounded-3xl bg-zinc-900 border border-zinc-800 p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl accent-bg-soft flex items-center justify-center accent-text">
+                        <i class="fa-solid fa-rocket"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white">Súbelo gratis en 1 minuto</h3>
+                </div>
+                <button onclick="closeHelpModal()" class="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-zinc-300 leading-relaxed mb-4">
+                Como toda tu página está en un solo archivo <code class="px-1.5 py-0.5 rounded bg-black text-emerald-400">index.html</code>, puedes obtener un link público gratis para mandarlo por WhatsApp así:
+            </p>
+
+            <div class="space-y-3 mb-5">
+                <!-- Opción 1: Netlify Drop -->
+                <div class="p-3.5 rounded-2xl bg-black/60 border border-zinc-800">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold text-[10px]">MÁS RÁPIDA</span>
+                        <h4 class="font-bold text-sm text-white">1. Netlify Drop (Sin crear código)</h4>
+                    </div>
+                    <p class="text-xs text-zinc-400 leading-relaxed">
+                        Guarda este archivo como <strong class="text-zinc-200">index.html</strong> dentro de una carpeta, entra a <strong class="text-white">app.netlify.com/drop</strong>, arrastra la carpeta ahí y te dará tu link listo al instante.
+                    </p>
+                </div>
+
+                <!-- Opción 2: GitHub Pages -->
+                <div class="p-3.5 rounded-2xl bg-black/60 border border-zinc-800">
+                    <h4 class="font-bold text-sm text-white mb-1">2. GitHub Pages</h4>
+                    <p class="text-xs text-zinc-400 leading-relaxed">
+                        Crea un repositorio en GitHub, sube el archivo <strong class="text-zinc-200">index.html</strong>, ve a <strong class="text-zinc-200">Settings → Pages</strong>, selecciona la rama <code class="text-zinc-300">main</code> y guarda.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="closeHelpModal()" class="px-5 py-2.5 rounded-xl accent-bg hover:brightness-110 text-white text-xs font-bold transition">
+                    ¡Entendido, bro!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICACIÓN -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-zinc-900 border border-zinc-700 shadow-2xl text-xs sm:text-sm font-medium text-white">
+            <i class="fa-solid fa-circle-check accent-text text-base"></i>
+            <span id="toastMessage">¡Link copiado! Mándalo por WhatsApp</span>
+        </div>
+    </div>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        const DEFAULT_ALBUM_ID = "4Gqg391dMB9BA7pPW331Ag";
+        const DEFAULT_EMBED_URL = `https://open.spotify.com/embed/album/${DEFAULT_ALBUM_ID}?utm_source=generator&theme=0`;
+        const DEFAULT_OPEN_URL = `https://open.spotify.com/album/${DEFAULT_ALBUM_ID}?si=SNiFIm05RX2gMV8yxyEQsw`;
+
+        // Inicializar estado desde localStorage
+        function initApp() {
+            try {
+                // Tema guardado
+                const savedTheme = localStorage.getItem('rhlm_party_theme');
+                if (savedTheme) setTheme(savedTheme, false);
+
+                // Álbum personalizado si lo cambió
+                const savedEmbed = localStorage.getItem('rhlm_party_embed');
+                const savedOpen = localStorage.getItem('rhlm_party_open');
+                if (savedEmbed && savedOpen) {
+                    document.getElementById('spotifyEmbedFrame').src = savedEmbed;
+                    document.getElementById('openInSpotifyBtn').href = savedOpen;
+                }
+            } catch (e) {
+                console.warn("LocalStorage no disponible:", e);
+            }
+        }
+
+        // Cambiar tema de color neón
+        function setTheme(themeName, notify = true) {
+            document.body.setAttribute('data-theme', themeName);
+            
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                if (btn.dataset.themeVal === themeName) {
+                    btn.classList.remove('opacity-70');
+                    btn.classList.add('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-[#09090b]');
+                } else {
+                    btn.classList.add('opacity-70');
+                    btn.classList.remove('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-[#09090b]');
+                }
+            });
+
+            try {
+                localStorage.setItem('rhlm_party_theme', themeName);
+            } catch (e) {}
+
+            if (notify) {
+                const names = { red: "Rojo RHLM", purple: "Morado Trap", spotify: "Verde Spotify", gold: "Dorado Real" };
+                showToast(`Ambiente cambiado a ${names[themeName]}`);
+            }
+        }
+
+        // Drawer para cargar otro enlace de Spotify
+        function toggleCustomAlbumDrawer() {
+            const drawer = document.getElementById('customAlbumDrawer');
+            const chevron = document.getElementById('drawerChevron');
+            drawer.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function applyCustomSpotifyUrl() {
+            const rawUrl = document.getElementById('customSpotifyUrl').value.trim();
+            const match = rawUrl.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(album|playlist|track)\/([a-zA-Z0-9]+)/);
+
+            if (!match || !match[1] || !match[2]) {
+                showToast("Pega un enlace válido de álbum, playlist o canción de Spotify");
+                return;
+            }
+
+            const type = match[1];
+            const id = match[2];
+            const newEmbed = `https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0`;
+            const newOpen = `https://open.spotify.com/${type}/${id}`;
+
+            document.getElementById('spotifyEmbedFrame').src = newEmbed;
+            document.getElementById('openInSpotifyBtn').href = newOpen;
+
+            try {
+                localStorage.setItem('rhlm_party_embed', newEmbed);
+                localStorage.setItem('rhlm_party_open', newOpen);
+            } catch (e) {}
+
+            showToast("¡Reproductor actualizado con el nuevo enlace!");
+        }
+
+        function resetDefaultAlbum() {
+            document.getElementById('spotifyEmbedFrame').src = DEFAULT_EMBED_URL;
+            document.getElementById('openInSpotifyBtn').href = DEFAULT_OPEN_URL;
+            document.getElementById('customSpotifyUrl').value = '';
+
+            try {
+                localStorage.removeItem('rhlm_party_embed');
+                localStorage.removeItem('rhlm_party_open');
+            } catch (e) {}
+
+            showToast("Álbum original de Anuel AA restaurado");
+        }
+
+        // Modal de ayuda para compartir
+        function openHelpModal() {
+            const modal = document.getElementById('helpModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeHelpModal() {
+            const modal = document.getElementById('helpModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Copiar link de la página
+        function sharePage() {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast("¡Link copiado! Mándaselo a tus panas por WhatsApp 🔥");
+            } catch (e) {
+                showToast("Copia la URL de arriba para compartirla");
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Toast notification
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3200);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeHelpModal();
+        });
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
