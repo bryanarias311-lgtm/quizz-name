@@ -1,476 +1,550 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Escucha el Álbum Favorito de Bryan 🌚</title>
-    <!-- Tailwind CSS -->
+    <title>ALERTA DE SISTEMA // ACCESO NO AUTORIZADO</title>
+    <!-- Tailwind CSS para diseño responsivo y utilidades -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Montserrat & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Montserrat', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-
+    <!-- Fuentes monoespaciadas estilo terminal/cyberpunk -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <style>
         :root {
-            --accent: #ef4444;
-            --accent-dark: #dc2626;
-            --accent-glow: rgba(239, 68, 68, 0.35);
-            --accent-soft: rgba(239, 68, 68, 0.14);
-        }
-
-        /* Temas dinámicos para la Listening Party */
-        [data-theme="purple"] {
-            --accent: #a855f7;
-            --accent-dark: #7e22ce;
-            --accent-glow: rgba(168, 85, 247, 0.35);
-            --accent-soft: rgba(168, 85, 247, 0.14);
-        }
-        [data-theme="spotify"] {
-            --accent: #1db954;
-            --accent-dark: #15803d;
-            --accent-glow: rgba(29, 185, 84, 0.35);
-            --accent-soft: rgba(29, 185, 84, 0.14);
-        }
-        [data-theme="gold"] {
-            --accent: #f59e0b;
-            --accent-dark: #b45309;
-            --accent-glow: rgba(245, 158, 11, 0.35);
-            --accent-soft: rgba(245, 158, 11, 0.14);
+            --neon-red: #ff2a2a;
+            --neon-green: #00ff41;
+            --dark-bg: #050505;
+            --panel-bg: rgba(12, 14, 18, 0.88);
         }
 
         body {
-            background-color: #09090b;
-            color: #f4f4f5;
+            background-color: var(--dark-bg);
+            color: var(--neon-green);
+            font-family: 'Fira Code', monospace;
             overflow-x: hidden;
-            transition: background-color 0.3s ease;
+            margin: 0;
+            padding: 0;
         }
 
-        .glass-card {
-            background: rgba(20, 20, 25, 0.85);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        /* Fondo Matrix Canvas */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.28;
+            pointer-events: none;
         }
 
-        .accent-text {
-            color: var(--accent);
+        /* Efecto Scanlines CRT sutil */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.35) 50%
+            );
+            background-size: 100% 4px;
+            z-index: 40;
+            pointer-events: none;
         }
 
-        .accent-bg {
-            background-color: var(--accent);
+        /* Efecto Glitch para el título principal */
+        .glitch-text {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--neon-red);
+            text-shadow: 0 0 12px rgba(255, 42, 42, 0.8), 0 0 25px rgba(255, 42, 42, 0.5);
+            position: relative;
+            animation: pulse-red 2s infinite alternate;
         }
 
-        .accent-bg-soft {
-            background-color: var(--accent-soft);
+        @keyframes pulse-red {
+            0% { text-shadow: 0 0 10px rgba(255, 42, 42, 0.7), 0 0 20px rgba(255, 42, 42, 0.4); }
+            100% { text-shadow: 0 0 18px rgba(255, 42, 42, 1), 0 0 35px rgba(255, 42, 42, 0.8), 2px 0 2px #00ff41; }
         }
 
-        .accent-border {
-            border-color: var(--accent);
+        /* Bordes neón */
+        .cyber-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 255, 65, 0.35);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.08);
         }
 
-        .accent-glow {
-            box-shadow: 0 0 32px var(--accent-glow);
+        .cyber-panel-red {
+            background: rgba(25, 5, 5, 0.88);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 42, 42, 0.5);
+            box-shadow: 0 0 25px rgba(255, 42, 42, 0.15);
         }
 
-        .accent-text-glow {
-            text-shadow: 0 0 22px var(--accent-glow);
-        }
-
-        .ambient-orb {
-            background-color: var(--accent);
-            transition: background-color 0.5s ease;
-        }
-
-        /* Scrollbar estilizada */
+        /* Personalización de la barra de desplazamiento del chat */
         ::-webkit-scrollbar {
             width: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #09090b;
+            background: #0a0a0a;
         }
         ::-webkit-scrollbar-thumb {
-            background: #27272a;
-            border-radius: 9999px;
+            background: #00ff41;
+            border-radius: 3px;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--accent);
+
+        /* Animación de puntos escribiendo */
+        .typing-dot {
+            animation: typingBlink 1.4s infinite both;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBlink {
+            0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+            40% { opacity: 1; transform: scale(1.2); }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-red-500 selection:text-white" data-theme="red">
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-red-600 selection:text-white">
 
-    <!-- Orbes ambientales de fondo -->
-    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div class="ambient-orb absolute -top-44 -left-36 w-[28rem] h-[28rem] rounded-full opacity-15 blur-[140px]"></div>
-        <div class="ambient-orb absolute top-1/2 -right-44 w-[30rem] h-[30rem] rounded-full opacity-10 blur-[160px]"></div>
-    </div>
+    <!-- Canvas para lluvia de código Matrix -->
+    <canvas id="matrix-canvas"></canvas>
 
-    <!-- Navbar Superior -->
-    <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#09090b]/85 border-b border-zinc-800/80">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <!-- Marca -->
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl accent-bg flex items-center justify-center shadow-lg accent-glow transition-colors">
-                    <span class="font-display font-black text-xs tracking-tighter text-white">AA</span>
-                </div>
-                <div>
-                    <span class="font-display font-black tracking-wider text-sm sm:text-base text-white block leading-none">
-                        RHLM <span class="accent-text">PARTY</span>
-                    </span>
-                    <span class="text-[10px] text-zinc-400 font-medium tracking-widest uppercase">Spotify Official Stream</span>
-                </div>
-            </div>
+    <!-- Capa de líneas de escaneo retro -->
+    <div class="scanlines"></div>
 
-            <!-- Controles Derecha -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Botón Guía "¿Cómo compartirlo?" -->
-                <button onclick="openHelpModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs sm:text-sm font-medium text-zinc-200 transition active:scale-95">
-                    <i class="fa-solid fa-circle-question accent-text"></i>
-                    <span class="hidden sm:inline">¿Cómo compartirlo?</span>
-                    <span class="sm:hidden">Subir</span>
-                </button>
-
-                <!-- Botón Principal: Compartir con los panas -->
-                <button onclick="sharePage()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl accent-bg hover:brightness-110 text-xs sm:text-sm font-bold text-white shadow-lg accent-glow transition active:scale-95">
-                    <i class="fa-solid fa-share-nodes"></i>
-                    <span>Compartir con los panas</span>
-                </button>
-            </div>
+    <!-- Barra superior de estado del sistema -->
+    <header class="relative z-10 w-full border-b border-red-900/60 bg-black/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+            <span class="text-red-400 font-bold tracking-wider">CONEXIÓN REMOTA: ACTIVA [IP: 192.168.0.666]</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="hidden md:inline text-green-500/80">CIFRADO: AES-4096-BRUMA</span>
+            <!-- Botón discreto para revelar la broma -->
+            <button id="safe-mode-btn" class="px-3 py-1 rounded border border-zinc-700 bg-zinc-900/90 text-zinc-400 hover:text-white hover:border-green-400 transition-all text-xs cursor-pointer">
+                🛡️ Es una broma / Modo seguro
+            </button>
         </div>
     </header>
 
     <!-- Contenido Principal -->
-    <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <main class="relative z-10 container mx-auto px-4 py-6 flex-grow flex flex-col items-center justify-center max-w-6xl">
         
-        <!-- HERO BANNER -->
-        <section class="glass-card rounded-3xl p-5 sm:p-8 relative overflow-hidden shadow-2xl">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div class="space-y-3 max-w-2xl">
-                    <!-- Badge Exclusivo -->
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full accent-bg-soft border border-white/10 accent-text text-xs font-extrabold tracking-widest uppercase">
-                        <span class="w-2 h-2 rounded-full accent-bg animate-ping"></span>
-                        ÁLBUM OFICIAL • ANUEL AA
-                    </div>
+        <!-- Banner Principal Gigante -->
+        <section class="w-full text-center mb-8 cyber-panel-red rounded-xl p-6 sm:p-8">
+            <div class="inline-block px-3 py-1 mb-3 rounded-full bg-red-950/80 border border-red-500/50 text-red-400 text-xs sm:text-sm tracking-widest uppercase font-semibold">
+                ⚠️ Brecha de seguridad crítica detectada ⚠️
+            </div>
+            
+            <!-- Texto principal sin faltas de ortografía -->
+            <h1 class="glitch-text text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight uppercase leading-none my-2">
+                ¡HAS SIDO HACKEADO!
+            </h1>
+            
+            <p class="text-zinc-300 text-sm sm:text-base md:text-lg max-w-2xl mx-auto mt-4">
+                Todos tus archivos secretos, contraseñas de Wi-Fi y colecciones de memes están siendo transferidos a nuestros servidores centrales. No intentes apagar el equipo.
+            </p>
+        </section>
 
-                    <h1 class="font-display font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-white accent-text-glow leading-tight">
-                        Escucha el Álbum Favorito de Bryan 🌚
-                    </h1>
-                    
-                    <p class="text-zinc-300 text-sm sm:text-base leading-relaxed">
-                        Todas las canciones cargadas directamente desde Spotify y listas para darle play. Elige cualquier tema abajo, dale play y activa el ambiente.
+        <!-- Cuadrícula de Información y Chat en Vivo -->
+        <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            
+            <!-- Columna Izquierda: Temporizador, Progreso y Logs (5 columnas en desktop) -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+                
+                <!-- Contador Regresivo -->
+                <div class="cyber-panel rounded-xl p-5 text-center">
+                    <h2 class="text-xs uppercase tracking-widest text-red-400 font-bold mb-1">
+                        Tiempo restante antes de publicar tu historial
+                    </h2>
+                    <div id="countdown-timer" class="text-4xl sm:text-5xl font-bold text-red-500 tracking-wider my-2 font-mono">
+                        04:59
+                    </div>
+                    <p class="text-xs text-zinc-400">
+                        Destino: <span class="text-green-400">Grupo Familiar de WhatsApp & Redes Sociales</span>
                     </p>
                 </div>
 
-                <!-- Selector de Ambiente / Tema Neón -->
-                <div class="shrink-0 bg-black/40 border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4">
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2.5">
-                        <i class="fa-solid fa-palette mr-1 accent-text"></i> Ambiente Neón
+                <!-- Barra de Progreso Simulada -->
+                <div class="cyber-panel rounded-xl p-5">
+                    <div class="flex justify-between items-center mb-2 text-xs sm:text-sm">
+                        <span class="font-semibold text-green-400">Extrayendo datos sensibles...</span>
+                        <span id="progress-percent" class="font-bold text-red-400">12%</span>
+                    </div>
+                    
+                    <div class="w-full h-4 bg-zinc-900 rounded-full overflow-hidden border border-green-500/40 p-0.5">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-green-500 via-yellow-400 to-red-500 rounded-full transition-all duration-300" style="width: 12%;"></div>
+                    </div>
+
+                    <div class="mt-3 flex items-center justify-between text-xs text-zinc-400">
+                        <span id="current-file" class="truncate max-w-[75%] text-green-300">
+                            Copiando: carpeta_memes_2026.zip
+                        </span>
+                        <span class="text-zinc-500">42.8 MB/s</span>
+                    </div>
+                </div>
+
+                <!-- Consola de actividad rápida -->
+                <div class="cyber-panel rounded-xl p-4 flex-grow flex flex-col justify-between min-h-[150px]">
+                    <div class="text-xs text-zinc-500 border-b border-zinc-800 pb-1.5 mb-2 flex justify-between">
+                        <span>REGISTRO DEL SISTEMA</span>
+                        <span class="text-green-500">● EN VIVO</span>
+                    </div>
+                    <div id="system-logs" class="text-xs space-y-1.5 text-green-400/90 overflow-hidden font-mono">
+                        <div>> Accediendo a la cámara frontal... [OK]</div>
+                        <div>> Analizando búsquedas vergonzosas... [EN CURSO]</div>
+                        <div>> Descargando stickers sin contexto... [OK]</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Ventana de Chat en Vivo con el Atacante (7 columnas en desktop) -->
+            <div class="lg:col-span-7 cyber-panel rounded-xl flex flex-col h-[460px] sm:h-[500px] overflow-hidden">
+                
+                <!-- Cabecera del Chat -->
+                <div class="bg-zinc-950/90 border-b border-green-500/30 px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-red-950 border border-red-500 flex items-center justify-center text-lg">
+                            💀
+                        </div>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-red-400 flex items-center gap-2">
+                                DarkShadow_99 <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40">ATACANTE</span>
+                            </h3>
+                            <p class="text-xs text-green-400 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-green-400 inline-block"></span> En línea desde tu tostadora inteligente
+                            </p>
+                        </div>
+                    </div>
+                    <span class="text-xs text-zinc-500 hidden sm:inline">Chat cifrado P2P</span>
+                </div>
+
+                <!-- Historial de Mensajes -->
+                <div id="chat-messages" class="flex-grow p-4 overflow-y-auto space-y-3 text-sm">
+                    <!-- Mensaje inicial del hacker -->
+                    <div class="flex flex-col items-start max-w-[85%]">
+                        <span class="text-[11px] text-red-400 mb-1 ml-1">DarkShadow_99 • Ahora</span>
+                        <div class="bg-red-950/60 border border-red-500/40 text-zinc-100 px-3.5 py-2.5 rounded-2xl rounded-tl-none">
+                            ¡Hola! Qué interesante carpeta de memes tienes aquí... 👀 ¿Alguna última palabra antes de que envíe tu historial de navegación a tus contactos?
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Indicador de "escribiendo..." -->
+                <div id="typing-indicator" class="hidden px-4 py-1.5 text-xs text-red-400 flex items-center gap-1.5 bg-black/40">
+                    <span>DarkShadow_99 está escribiendo</span>
+                    <span class="flex gap-1">
+                        <span class="typing-dot w-1.5 h-1.5 bg-red-400 rounded-full inline-block"></span>
+                        <span class="typing-dot w-1.5 h-1.5 bg-red-400 rounded-full inline-block"></span>
+                        <span class="typing-dot w-1.5 h-1.5 bg-red-400 rounded-full inline-block"></span>
                     </span>
-                    <div class="flex items-center gap-2.5">
-                        <button onclick="setTheme('red')" title="Rojo RHLM" class="theme-btn w-8 h-8 rounded-full bg-red-500 ring-2 ring-white ring-offset-2 ring-offset-[#09090b] transition transform hover:scale-110" data-theme-val="red"></button>
-                        <button onclick="setTheme('purple')" title="Morado Trap" class="theme-btn w-8 h-8 rounded-full bg-purple-500 opacity-70 hover:opacity-100 transition transform hover:scale-110" data-theme-val="purple"></button>
-                        <button onclick="setTheme('spotify')" title="Verde Spotify" class="theme-btn w-8 h-8 rounded-full bg-[#1db954] opacity-70 hover:opacity-100 transition transform hover:scale-110" data-theme-val="spotify"></button>
-                        <button onclick="setTheme('gold')" title="Dorado Real" class="theme-btn w-8 h-8 rounded-full bg-amber-500 opacity-70 hover:opacity-100 transition transform hover:scale-110" data-theme-val="gold"></button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- REPRODUCTOR OFICIAL DE SPOTIFY CENTRADO -->
-        <section class="max-w-4xl mx-auto space-y-4">
-            <div class="glass-card rounded-3xl p-3 sm:p-5 shadow-2xl accent-glow transition-shadow">
-                <div class="flex items-center justify-between px-2 pb-3">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-brands fa-spotify text-[#1db954] text-lg"></i>
-                        <span class="font-display font-bold text-xs sm:text-sm text-zinc-200 tracking-wide">REPRODUCTOR OFICIAL DEL ÁLBUM</span>
-                    </div>
-                    <a id="openInSpotifyBtn" href="https://open.spotify.com/album/4Gqg391dMB9BA7pPW331Ag?si=SNiFIm05RX2gMV8yxyEQsw" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-zinc-400 hover:text-white flex items-center gap-1.5 transition">
-                        <span>Abrir en App</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                    </a>
                 </div>
 
-                <!-- Iframe Oficial de Spotify con todo el tracklist -->
-                <div class="w-full rounded-2xl overflow-hidden bg-black border border-zinc-800/80">
-                    <iframe 
-                        id="spotifyEmbedFrame"
-                        style="border-radius:16px" 
-                        src="https://open.spotify.com/embed/album/4Gqg391dMB9BA7pPW331Ag?utm_source=generator&theme=0" 
-                        width="100%" 
-                        height="540" 
-                        frameBorder="0" 
-                        allowfullscreen="" 
-                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
-                        loading="lazy">
-                    </iframe>
+                <!-- Sugerencias rápidas de respuesta -->
+                <div class="px-3 pt-2 pb-1 bg-zinc-950/70 border-t border-zinc-800/80 flex gap-2 overflow-x-auto text-xs">
+                    <button type="button" class="quick-reply shrink-0 px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-green-950 text-green-400 border border-green-500/30 transition cursor-pointer">
+                        ¿Quién eres?
+                    </button>
+                    <button type="button" class="quick-reply shrink-0 px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-green-950 text-green-400 border border-green-500/30 transition cursor-pointer">
+                        ¡Por favor no borres mis memes!
+                    </button>
+                    <button type="button" class="quick-reply shrink-0 px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-green-950 text-green-400 border border-green-500/30 transition cursor-pointer">
+                        No tengo dinero 😭
+                    </button>
+                    <button type="button" class="quick-reply shrink-0 px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-green-950 text-green-400 border border-green-500/30 transition cursor-pointer">
+                        Te doy una pizza 🍕
+                    </button>
                 </div>
-            </div>
 
-            <!-- Nota informativa sobre reproducción completa -->
-            <div class="rounded-2xl bg-zinc-900/70 border border-zinc-800/80 px-4 py-3 flex items-center gap-3 text-xs text-zinc-400">
-                <i class="fa-solid fa-headphones accent-text text-base shrink-0"></i>
-                <p>
-                    <strong class="text-zinc-200">Tip para tus panas:</strong> Si tienen sesión iniciada en Spotify en su cel o PC, escucharán las canciones enteras sin cortes.
-                </p>
-            </div>
-        </section>
-
-        <!-- SECCIÓN COLAPSABLE: CARGAR OTRO ÁLBUM O PLAYLIST -->
-        <section class="max-w-4xl mx-auto glass-card rounded-2xl overflow-hidden">
-            <button onclick="toggleCustomAlbumDrawer()" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-white/[0.02] transition">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-sliders accent-text"></i>
-                    <span class="text-xs sm:text-sm font-semibold text-zinc-200">Cargar otro álbum o playlist de Spotify</span>
-                </div>
-                <i id="drawerChevron" class="fa-solid fa-chevron-down text-xs text-zinc-400 transition-transform duration-200"></i>
-            </button>
-
-            <div id="customAlbumDrawer" class="hidden px-5 pb-5 pt-1 border-t border-zinc-800/70">
-                <p class="text-xs text-zinc-400 mb-3">
-                    ¿Quieres cambiar el álbum en el futuro? Pega cualquier link de álbum, playlist o canción de Spotify y el reproductor se actualizará al instante.
-                </p>
-                <div class="flex flex-col sm:flex-row gap-2.5">
+                <!-- Formulario de envío de mensaje -->
+                <form id="chat-form" class="p-3 bg-zinc-950 border-t border-green-500/30 flex gap-2">
                     <input 
-                        type="url" 
-                        id="customSpotifyUrl" 
-                        placeholder="https://open.spotify.com/album/... o /playlist/..." 
-                        class="flex-1 px-4 py-2.5 rounded-xl bg-black/80 border border-zinc-700 focus:border-zinc-500 focus:outline-none text-xs sm:text-sm text-white placeholder-zinc-500"
+                        type="text" 
+                        id="chat-input" 
+                        placeholder="Escribe un mensaje al atacante..." 
+                        autocomplete="off"
+                        class="flex-grow bg-zinc-900 text-green-300 placeholder-zinc-600 text-sm px-3.5 py-2.5 rounded-lg border border-zinc-700 focus:outline-none focus:border-green-400 transition"
                     >
-                    <div class="flex gap-2">
-                        <button onclick="applyCustomSpotifyUrl()" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl accent-bg hover:brightness-110 text-white text-xs font-bold transition">
-                            Cargar
-                        </button>
-                        <button onclick="resetDefaultAlbum()" class="px-3.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold transition" title="Volver al álbum original de Anuel">
-                            Restaurar
-                        </button>
-                    </div>
-                </div>
+                    <button 
+                        type="submit" 
+                        class="px-4 py-2.5 bg-green-600 hover:bg-green-500 text-black font-bold text-sm rounded-lg transition cursor-pointer shrink-0">
+                        Enviar
+                    </button>
+                </form>
             </div>
-        </section>
-
+        </div>
     </main>
 
-    <!-- Footer -->
-    <footer class="relative z-10 border-t border-zinc-900 mt-10 py-6 text-center text-xs text-zinc-500">
-        <p>REAL HASTA LA MUERTE • Listening Party creada para compartir con los panas 🔥</p>
+    <!-- Pie de página -->
+    <footer class="relative z-10 text-center py-3 text-xs text-zinc-600">
+        TERMINAL v4.0.2 // PROTOCOLO DE SEGURIDAD COMPROMETIDO
     </footer>
 
-    <!-- MODAL: ¿CÓMO COMPARTIRLO CON TUS AMIGOS? -->
-    <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="w-full max-w-lg rounded-3xl bg-zinc-900 border border-zinc-800 p-6 shadow-2xl">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl accent-bg-soft flex items-center justify-center accent-text">
-                        <i class="fa-solid fa-rocket"></i>
-                    </div>
-                    <h3 class="font-display font-bold text-lg text-white">Súbelo gratis en 1 minuto</h3>
-                </div>
-                <button onclick="closeHelpModal()" class="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+    <!-- Modal de "Es una broma / Modo seguro" -->
+    <div id="prank-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="bg-zinc-900 border-2 border-green-500 rounded-2xl max-w-md w-full p-6 text-center shadow-[0_0_40px_rgba(0,255,65,0.25)]">
+            <div class="w-16 h-16 rounded-full bg-green-500/20 border border-green-400 flex items-center justify-center text-3xl mx-auto mb-4">
+                😂
             </div>
-
-            <p class="text-xs text-zinc-300 leading-relaxed mb-4">
-                Como toda tu página está en un solo archivo <code class="px-1.5 py-0.5 rounded bg-black text-emerald-400">index.html</code>, puedes obtener un link público gratis para mandarlo por WhatsApp así:
+            <h2 class="text-2xl font-bold text-white mb-2">¡Tranquilo! Es solo una broma</h2>
+            <p class="text-zinc-300 text-sm leading-relaxed mb-5">
+                Tu dispositivo está <span class="text-green-400 font-semibold">100% seguro</span>. Esta página es una simulación inofensiva de estilo cinematográfico. No se ha accedido a ningún archivo, cámara ni dato personal.
             </p>
-
-            <div class="space-y-3 mb-5">
-                <!-- Opción 1: Netlify Drop -->
-                <div class="p-3.5 rounded-2xl bg-black/60 border border-zinc-800">
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold text-[10px]">MÁS RÁPIDA</span>
-                        <h4 class="font-bold text-sm text-white">1. Netlify Drop (Sin crear código)</h4>
-                    </div>
-                    <p class="text-xs text-zinc-400 leading-relaxed">
-                        Guarda este archivo como <strong class="text-zinc-200">index.html</strong> dentro de una carpeta, entra a <strong class="text-white">app.netlify.com/drop</strong>, arrastra la carpeta ahí y te dará tu link listo al instante.
-                    </p>
-                </div>
-
-                <!-- Opción 2: GitHub Pages -->
-                <div class="p-3.5 rounded-2xl bg-black/60 border border-zinc-800">
-                    <h4 class="font-bold text-sm text-white mb-1">2. GitHub Pages</h4>
-                    <p class="text-xs text-zinc-400 leading-relaxed">
-                        Crea un repositorio en GitHub, sube el archivo <strong class="text-zinc-200">index.html</strong>, ve a <strong class="text-zinc-200">Settings → Pages</strong>, selecciona la rama <code class="text-zinc-300">main</code> y guarda.
-                    </p>
-                </div>
-            </div>
-
-            <div class="flex justify-end">
-                <button onclick="closeHelpModal()" class="px-5 py-2.5 rounded-xl accent-bg hover:brightness-110 text-white text-xs font-bold transition">
-                    ¡Entendido, bro!
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button id="close-modal-btn" class="px-5 py-2.5 rounded-lg bg-green-500 hover:bg-green-400 text-black font-bold text-sm transition cursor-pointer">
+                    Volver a la broma
+                </button>
+                <button id="reset-prank-btn" class="px-5 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-sm border border-zinc-600 transition cursor-pointer">
+                    Reiniciar simulación
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- TOAST NOTIFICACIÓN -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
-        <div class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-zinc-900 border border-zinc-700 shadow-2xl text-xs sm:text-sm font-medium text-white">
-            <i class="fa-solid fa-circle-check accent-text text-base"></i>
-            <span id="toastMessage">¡Link copiado! Mándalo por WhatsApp</span>
-        </div>
-    </div>
-
-    <!-- LÓGICA JAVASCRIPT -->
     <script>
-        const DEFAULT_ALBUM_ID = "4Gqg391dMB9BA7pPW331Ag";
-        const DEFAULT_EMBED_URL = `https://open.spotify.com/embed/album/${DEFAULT_ALBUM_ID}?utm_source=generator&theme=0`;
-        const DEFAULT_OPEN_URL = `https://open.spotify.com/album/${DEFAULT_ALBUM_ID}?si=SNiFIm05RX2gMV8yxyEQsw`;
+        /* ==========================================
+           1. EFECTO LLUVIA DE CÓDIGO MATRIX
+           ========================================== */
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
 
-        // Inicializar estado desde localStorage
-        function initApp() {
-            try {
-                // Tema guardado
-                const savedTheme = localStorage.getItem('rhlm_party_theme');
-                if (savedTheme) setTheme(savedTheme, false);
-
-                // Álbum personalizado si lo cambió
-                const savedEmbed = localStorage.getItem('rhlm_party_embed');
-                const savedOpen = localStorage.getItem('rhlm_party_open');
-                if (savedEmbed && savedOpen) {
-                    document.getElementById('spotifyEmbedFrame').src = savedEmbed;
-                    document.getElementById('openInSpotifyBtn').href = savedOpen;
-                }
-            } catch (e) {
-                console.warn("LocalStorage no disponible:", e);
-            }
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
         }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
 
-        // Cambiar tema de color neón
-        function setTheme(themeName, notify = true) {
-            document.body.setAttribute('data-theme', themeName);
-            
-            document.querySelectorAll('.theme-btn').forEach(btn => {
-                if (btn.dataset.themeVal === themeName) {
-                    btn.classList.remove('opacity-70');
-                    btn.classList.add('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-[#09090b]');
-                } else {
-                    btn.classList.add('opacity-70');
-                    btn.classList.remove('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-[#09090b]');
-                }
-            });
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*アイウエオカキクケコサシスセソ';
+        const fontSize = 14;
+        let columns = Math.floor(canvas.width / fontSize);
+        let drops = Array(columns).fill(1);
 
-            try {
-                localStorage.setItem('rhlm_party_theme', themeName);
-            } catch (e) {}
-
-            if (notify) {
-                const names = { red: "Rojo RHLM", purple: "Morado Trap", spotify: "Verde Spotify", gold: "Dorado Real" };
-                showToast(`Ambiente cambiado a ${names[themeName]}`);
-            }
-        }
-
-        // Drawer para cargar otro enlace de Spotify
-        function toggleCustomAlbumDrawer() {
-            const drawer = document.getElementById('customAlbumDrawer');
-            const chevron = document.getElementById('drawerChevron');
-            drawer.classList.toggle('hidden');
-            chevron.classList.toggle('rotate-180');
-        }
-
-        function applyCustomSpotifyUrl() {
-            const rawUrl = document.getElementById('customSpotifyUrl').value.trim();
-            const match = rawUrl.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(album|playlist|track)\/([a-zA-Z0-9]+)/);
-
-            if (!match || !match[1] || !match[2]) {
-                showToast("Pega un enlace válido de álbum, playlist o canción de Spotify");
-                return;
-            }
-
-            const type = match[1];
-            const id = match[2];
-            const newEmbed = `https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0`;
-            const newOpen = `https://open.spotify.com/${type}/${id}`;
-
-            document.getElementById('spotifyEmbedFrame').src = newEmbed;
-            document.getElementById('openInSpotifyBtn').href = newOpen;
-
-            try {
-                localStorage.setItem('rhlm_party_embed', newEmbed);
-                localStorage.setItem('rhlm_party_open', newOpen);
-            } catch (e) {}
-
-            showToast("¡Reproductor actualizado con el nuevo enlace!");
-        }
-
-        function resetDefaultAlbum() {
-            document.getElementById('spotifyEmbedFrame').src = DEFAULT_EMBED_URL;
-            document.getElementById('openInSpotifyBtn').href = DEFAULT_OPEN_URL;
-            document.getElementById('customSpotifyUrl').value = '';
-
-            try {
-                localStorage.removeItem('rhlm_party_embed');
-                localStorage.removeItem('rhlm_party_open');
-            } catch (e) {}
-
-            showToast("Álbum original de Anuel AA restaurado");
-        }
-
-        // Modal de ayuda para compartir
-        function openHelpModal() {
-            const modal = document.getElementById('helpModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeHelpModal() {
-            const modal = document.getElementById('helpModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        // Copiar link de la página
-        function sharePage() {
-            const tempInput = document.createElement('input');
-            tempInput.value = window.location.href;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            try {
-                document.execCommand('copy');
-                showToast("¡Link copiado! Mándaselo a tus panas por WhatsApp 🔥");
-            } catch (e) {
-                showToast("Copia la URL de arriba para compartirla");
-            }
-            document.body.removeChild(tempInput);
-        }
-
-        // Toast notification
-        let toastTimeout;
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMessage').textContent = msg;
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            toast.classList.add('translate-y-0', 'opacity-100');
-
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-                toast.classList.remove('translate-y-0', 'opacity-100');
-            }, 3200);
-        }
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeHelpModal();
+        window.addEventListener('resize', () => {
+            columns = Math.floor(canvas.width / fontSize);
+            drops = Array(columns).fill(1);
         });
 
-        window.onload = initApp;
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(5, 5, 5, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00ff41';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 45);
+
+        /* ==========================================
+           2. CONTADOR REGRESIVO DE BROMA
+           ========================================== */
+        let timeLeft = 299; // 4 minutos 59 segundos
+        const timerEl = document.getElementById('countdown-timer');
+
+        setInterval(() => {
+            if (timeLeft <= 0) {
+                timeLeft = 299; // Reinicia el bucle para mantener la tensión de broma
+            } else {
+                timeLeft--;
+            }
+            const minutes = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+            const seconds = String(timeLeft % 60).padStart(2, '0');
+            timerEl.textContent = `${minutes}:${seconds}`;
+        }, 1000);
+
+        /* ==========================================
+           3. BARRA DE PROGRESO Y LOGS FALSOS
+           ========================================== */
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercent = document.getElementById('progress-percent');
+        const currentFileEl = document.getElementById('current-file');
+        const systemLogsEl = document.getElementById('system-logs');
+
+        const fakeFiles = [
+            'Copiando: carpeta_memes_2026.zip',
+            'Extrayendo: selfies_sin_filtro_backup.rar',
+            'Leyendo: contraseñas_super_secretas.txt',
+            'Descargando: audios_de_whatsapp_vergonzosos.mp3',
+            'Analizando: historial_busquedas_3am.db',
+            'Comprimiendo: stickers_de_gatitos_HD.tar.gz',
+            'Robando: receta_secreta_de_la_abuela.pdf'
+        ];
+
+        const fakeLogs = [
+            '> Saltando firewall con un clip y un chicle...',
+            '> Detectado nivel de procastinación alarmante...',
+            '> Conectando con satélite espía en órbita...',
+            '> Descargando fondos de pantalla dudosos...',
+            '> Cifrando carpeta "Tareas_Importantes_Final_v2"...',
+            '> Subiendo datos a la nube oscura...'
+        ];
+
+        let progress = 12;
+        let fileIndex = 0;
+
+        setInterval(() => {
+            progress += Math.floor(Math.random() * 4) + 1;
+            if (progress >= 99) {
+                progress = 15; // Vuelve a empezar para que nunca termine realmente
+            }
+            progressBar.style.width = `${progress}%`;
+            progressPercent.textContent = `${progress}%`;
+
+            if (Math.random() > 0.5) {
+                fileIndex = (fileIndex + 1) % fakeFiles.length;
+                currentFileEl.textContent = fakeFiles[fileIndex];
+            }
+
+            if (Math.random() > 0.65) {
+                const logLine = document.createElement('div');
+                logLine.textContent = fakeLogs[Math.floor(Math.random() * fakeLogs.length)];
+                systemLogsEl.appendChild(logLine);
+                if (systemLogsEl.children.length > 4) {
+                    systemLogsEl.removeChild(systemLogsEl.firstChild);
+                }
+            }
+        }, 1800);
+
+        /* ==========================================
+           4. CHAT INTERACTIVO CON EL ATACANTE
+           ========================================== */
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const chatMessages = document.getElementById('chat-messages');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const quickReplyBtns = document.querySelectorAll('.quick-reply');
+
+        // Respuestas divertidas basadas en palabras clave o aleatorias
+        const sarcasticResponses = [
+            "Jajaja, tus súplicas no funcionan con mi teclado mecánico con luces RGB.",
+            "Acabo de ver tus memes... sinceramente, te estoy haciendo un favor borrándolos.",
+            "¡Shhh! No me distraigas, estoy intentando adivinar cuál de tus 47 contraseñas es '123456'.",
+            "Tranquilo, solo quiero tus stickers de WhatsApp. Los buenos, no los repetidos.",
+            "¿Sabes cuánto cuesta mantener mi guarida secreta iluminada con neón verde? ¡Mucho!",
+            "Mi jefe me dijo que hackeara un banco, pero me equivoqué de IP y terminé aquí. Qué incómodo...",
+            "Tu cámara web dice que tienes cara de susto. ¡Sonríe para la foto! 📸",
+            "Si me envías una pizza mediana con extra de queso, me lo pienso dos veces."
+        ];
+
+        function getBotReply(userText) {
+            const text = userText.toLowerCase();
+            if (text.includes('quien') || text.includes('quién') || text.includes('eres')) {
+                return "Soy DarkShadow_99, el terror de las redes Wi-Fi sin contraseña y coleccionista profesional de memes.";
+            }
+            if (text.includes('meme')) {
+                return "¡Demasiado tarde! Tus mejores memes ya son propiedad pública en 14 países.";
+            }
+            if (text.includes('dinero') || text.includes('pobre') || text.includes('plata')) {
+                return "Ya revisé tu cuenta bancaria... tranquilo, casi me dan ganas de transferirte dinero yo a ti. 😭";
+            }
+            if (text.includes('pizza') || text.includes('comida')) {
+                return "¿Pizza? Mmm... trato hecho. Déjala frente al router y cancelo la descarga. 🍕";
+            }
+            if (text.includes('hola') || text.includes('buenas')) {
+                return "¡Hola víctima! Qué educación tienes, casi me da pena hackearte.";
+            }
+            if (text.includes('broma') || text.includes('mentira') || text.includes('falso')) {
+                return "¿Broma? ¿Acaso ves cara de comediante en esta calavera pixelada? 💀 (Bueno, quizás un poco...)";
+            }
+            return sarcasticResponses[Math.floor(Math.random() * sarcasticResponses.length)];
+        }
+
+        function appendMessage(sender, text, isUser) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex flex-col ${isUser ? 'items-end' : 'items-start'} max-w-[85%] ${isUser ? 'ml-auto' : ''}`;
+
+            const label = document.createElement('span');
+            label.className = `text-[11px] mb-1 ${isUser ? 'text-green-400 mr-1' : 'text-red-400 ml-1'}`;
+            label.textContent = isUser ? 'Tú • Ahora' : 'DarkShadow_99 • Ahora';
+
+            const bubble = document.createElement('div');
+            bubble.className = isUser
+                ? 'bg-green-950/80 border border-green-500/50 text-green-100 px-3.5 py-2.5 rounded-2xl rounded-tr-none'
+                : 'bg-red-950/60 border border-red-500/40 text-zinc-100 px-3.5 py-2.5 rounded-2xl rounded-tl-none';
+            bubble.textContent = text;
+
+            wrapper.appendChild(label);
+            wrapper.appendChild(bubble);
+            chatMessages.appendChild(wrapper);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function handleUserMessage(messageText) {
+            const trimmed = messageText.trim();
+            if (!trimmed) return;
+
+            appendMessage('Tú', trimmed, true);
+            chatInput.value = '';
+
+            // Mostrar indicador de "escribiendo..."
+            typingIndicator.classList.remove('hidden');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            const delay = Math.floor(Math.random() * 1000) + 900; // Entre 0.9s y 1.9s
+            setTimeout(() => {
+                typingIndicator.classList.add('hidden');
+                const reply = getBotReply(trimmed);
+                appendMessage('DarkShadow_99', reply, false);
+            }, delay);
+        }
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleUserMessage(chatInput.value);
+        });
+
+        quickReplyBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                handleUserMessage(btn.textContent);
+            });
+        });
+
+        /* ==========================================
+           5. MODAL DE MODO SEGURO / ES UNA BROMA
+           ========================================== */
+        const safeModeBtn = document.getElementById('safe-mode-btn');
+        const prankModal = document.getElementById('prank-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const resetPrankBtn = document.getElementById('reset-prank-btn');
+
+        safeModeBtn.addEventListener('click', () => {
+            prankModal.classList.remove('hidden');
+            prankModal.classList.add('flex');
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            prankModal.classList.add('hidden');
+            prankModal.classList.remove('flex');
+        });
+
+        resetPrankBtn.addEventListener('click', () => {
+            timeLeft = 299;
+            progress = 12;
+            progressBar.style.width = '12%';
+            progressPercent.textContent = '12%';
+            chatMessages.innerHTML = `
+                <div class="flex flex-col items-start max-w-[85%]">
+                    <span class="text-[11px] text-red-400 mb-1 ml-1">DarkShadow_99 • Ahora</span>
+                    <div class="bg-red-950/60 border border-red-500/40 text-zinc-100 px-3.5 py-2.5 rounded-2xl rounded-tl-none">
+                        ¡Hola de nuevo! Veo que volviste... 👀 ¿Listo para negociar por tus memes?
+                    </div>
+                </div>
+            `;
+            prankModal.classList.add('hidden');
+            prankModal.classList.remove('flex');
+        });
     </script>
 </body>
 </html>
